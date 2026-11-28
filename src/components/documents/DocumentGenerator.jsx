@@ -176,10 +176,14 @@ ${selectedTemplate ? '- Use o template fornecido como base estrutural' : ''}
 - Seja completo, profissional e tecnicamente impecável
 `;
 
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt: prompt,
-        add_context_from_internet: false
+      const res = await base44.functions.invoke("gerarDocumentoJuridico", {
+        area: selectedCase?.area || "Direito Brasileiro",
+        tipo: formData.type || "documento jurídico",
+        dados: formData,
+        template: selectedTemplate?.content || null,
+        contexto: context
       });
+      const response = res.data.resultado;
 
       setGeneratedContent(response);
       setStep(2);

@@ -220,11 +220,12 @@ Seja profissional e cite artigos legais quando relevante.`;
           break;
       }
 
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt,
-        file_urls: fileUrls,
-        response_json_schema: schema
+      const res = await base44.functions.invoke("analisarDocumentoJuridico", {
+        operacao: analysisType,
+        arquivo_url: uploadedFile.url,
+        ...(compareFile ? { arquivo_url_2: compareFile.url } : {})
       });
+      const response = res.data.resultado;
 
       setResult(response);
       toast.success("Análise concluída!");

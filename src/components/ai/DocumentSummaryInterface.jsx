@@ -6,7 +6,6 @@ import { Upload, Loader2, FileText, X, Sparkles, Download, BookOpen } from "luci
 import { motion, AnimatePresence } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import ReactMarkdown from "react-markdown";
-import { usePlanAccess } from "../common/PlanGuard";
 
 export default function DocumentSummaryInterface({ conversation, onUpdate }) {
   const [uploadedFile, setUploadedFile] = useState(null);
@@ -15,7 +14,6 @@ export default function DocumentSummaryInterface({ conversation, onUpdate }) {
   const [isGenerating, setIsGenerating] = useState(false);
   const fileInputRef = useRef(null);
   const queryClient = useQueryClient();
-  const { canUseAI } = usePlanAccess();
 
   const updateConversationMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Conversation.update(id, data),
@@ -42,12 +40,6 @@ export default function DocumentSummaryInterface({ conversation, onUpdate }) {
 
   const generateSummary = async () => {
     if (!uploadedFile) return;
-
-    const aiAccess = canUseAI();
-    if (!aiAccess.allowed) {
-      alert(`Você atingiu o limite de ${aiAccess.limit} requisições de IA este mês. Faça upgrade para o plano Pro!`);
-      return;
-    }
 
     setIsGenerating(true);
 
@@ -133,10 +125,11 @@ INSTRUÇÕES:
 
 Forneça o resumo mais completo possível:`;
 
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt: prompt,
-        file_urls: [uploadedFile.url]
+      const res = await base44.functions.invoke("analisarDocumentoJuridico", {
+        operacao: "resumo_completo",
+        arquivo_url: uploadedFile.url
       });
+      const response = res.data.resultado;
 
       const assistantResponse = {
         role: "assistant",

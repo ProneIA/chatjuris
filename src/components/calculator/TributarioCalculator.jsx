@@ -30,17 +30,11 @@ export default function TributarioCalculator({ isDark }) {
     try {
       const { file_url } = await base44.integrations.Core.UploadFile({ file: arquivo });
       
-      const dados = await base44.integrations.Core.ExtractDataFromUploadedFile({
-        file_url,
-        json_schema: {
-          type: "object",
-          properties: {
-            valor_principal: { type: "number" },
-            base_calculo: { type: "number" },
-            aliquota: { type: "number" }
-          }
-        }
+      const dadosRes = await base44.functions.invoke("extrairDadosDocumento", {
+        tipo: "tributario",
+        arquivo_url: file_url
       });
+      const dados = dadosRes.data;
 
       if (dados.status === "success" && dados.output) {
         if (dados.output.valor_principal) setValorPrincipal(String(dados.output.valor_principal));

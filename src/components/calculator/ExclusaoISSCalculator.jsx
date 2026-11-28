@@ -31,17 +31,11 @@ export default function ExclusaoISSCalculator({ isDark }) {
       setExtracting(true);
       toast.info("Extraindo dados com IA...");
 
-      const response = await base44.integrations.Core.ExtractDataFromUploadedFile({
-        file_url,
-        json_schema: {
-          type: "object",
-          properties: {
-            base_calculo_iss: { type: "number", description: "Base de cálculo total do ISS no período" },
-            aliquota_iss: { type: "number", description: "Alíquota de ISS aplicada" },
-            valor_servicos: { type: "number", description: "Valor total de serviços prestados" }
-          }
-        }
+      const responseRes = await base44.functions.invoke("extrairDadosDocumento", {
+        tipo: "iss",
+        arquivo_url: file_url
       });
+      const response = responseRes.data;
 
       if (response.status === "success" && response.output) {
         setBaseCalculoISS(response.output.base_calculo_iss?.toString() || response.output.valor_servicos?.toString() || "");

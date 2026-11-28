@@ -100,19 +100,11 @@ export default function DiarioMonitor() {
   const analyzeWithAI = async (content) => {
     setIsAnalyzing(true);
     try {
-      const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `Analise esta publicação de diário oficial brasileiro e extraia as informações estruturadas.\n\nPUBLICAÇÃO:\n${content}\n\nExtraia e retorne um JSON com:\n- title: título resumido (máximo 100 caracteres)\n- summary: resumo executivo da publicação (2-3 frases)\n- category: uma das opções [intimacao, sentenca, despacho, edital, licitacao, nomeacao, exoneracao, lei, decreto, portaria, outros]\n- area: área do direito [civil, criminal, trabalhista, tributario, familia, empresarial, consumidor, previdenciario, administrativo, outros]\n- case_number: número do processo se houver\n- parties: array com nomes das partes\n- keywords: array com 3-5 palavras-chave\n- relevance_score: pontuação de 0-100\n- source: fonte provável [DOU, DJE_SP, DJE_RJ, DJE_MG, DJE_RS, DJE_PR, DJE_BA, OUTROS]`,
-        response_json_schema: {
-          type: "object",
-          properties: {
-            title: { type: "string" }, summary: { type: "string" }, category: { type: "string" },
-            area: { type: "string" }, case_number: { type: "string" },
-            parties: { type: "array", items: { type: "string" } },
-            keywords: { type: "array", items: { type: "string" } },
-            relevance_score: { type: "number" }, source: { type: "string" }
-          }
-        }
+      const res = await base44.functions.invoke("analisarPublicacaoDiario", {
+        operacao: "publicacao_simples",
+        texto: content
       });
+      const result = res.data.resultado;
       await createPublicationMutation.mutateAsync({
         ...result, content, publication_date: new Date().toISOString().split('T')[0], is_read: false, is_starred: false
       });

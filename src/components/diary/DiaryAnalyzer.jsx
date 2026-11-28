@@ -87,15 +87,11 @@ export default function DiaryAnalyzer({ open, onClose, isDark, onSuccess, monito
         
         toast.info("Extraindo texto do arquivo...");
         
-        const extracted = await base44.integrations.Core.ExtractDataFromUploadedFile({
-          file_url,
-          json_schema: {
-            type: "object",
-            properties: {
-              full_text: { type: "string", description: "Todo o texto extraído do documento" }
-            }
-          }
+        const extractedRes = await base44.functions.invoke("extrairDadosDocumento", {
+          tipo: "texto_diario",
+          arquivo_url: file_url
         });
+        const extracted = extractedRes.data;
         
         if (extracted.status === "success" && extracted.output?.full_text) {
           setDiaryContent(extracted.output.full_text);
@@ -151,117 +147,15 @@ Verifique se algum desses números de processo aparece nas publicações.`
       : '';
 
     try {
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt: `Você é um ESPECIALISTA JURÍDICO em análise de Diários Oficiais brasileiros. Sua tarefa é analisar o texto com MÁXIMA PRECISÃO.
-
-REGRAS FUNDAMENTAIS DE ANÁLISE:
-1. LEIA O TEXTO COMPLETO palavra por palavra antes de extrair qualquer informação
-2. APENAS extraia informações que EXISTEM LITERALMENTE no texto - NÃO INVENTE dados
-3. Se um número de processo não estiver no texto, retorne null - NÃO CRIE números fictícios
-4. Se nomes de partes não estiverem claros, retorne array vazio - NÃO INVENTE nomes
-5. Verifique CADA dado extraído comparando com o texto original
-6. Para prazos, APENAS inclua se houver data EXPLÍCITA no texto
-7. O campo "original_content" DEVE conter o TRECHO EXATO do diário, copiado literalmente
-${keywordsInstruction}${clientsInstruction}${casesInstruction}
-
-CONTEÚDO DO DIÁRIO PARA ANÁLISE:
----
-${diaryContent.substring(0, 15000)}
----
-
-INSTRUÇÕES DE EXTRAÇÃO (seja PRECISO):
-
-1. TÍTULO: Resumo curto do assunto principal (máx 100 caracteres) - baseado no conteúdo real
-2. CATEGORIA: Classifique com base no tipo REAL da publicação:
-   - intimacao: citações, intimações, notificações para comparecer ou se manifestar
-   - sentenca: sentenças, decisões terminativas
-   - despacho: despachos ordinatórios, de mero expediente
-   - edital: editais de leilão, citação por edital, convocações públicas
-   - decisao: decisões interlocutórias, liminares
-   - acordao: acórdãos de tribunais
-   - citacao: citações iniciais
-   - outros: quando não se encaixar nas anteriores
-
-3. NÚMERO DO PROCESSO: 
-   - Extraia APENAS se aparecer no texto
-   - Formato CNJ (0000000-00.0000.0.00.0000) ou formato antigo
-   - Se não houver número, retorne null
-
-4. PARTES: 
-   - Liste APENAS nomes que aparecem EXPLICITAMENTE como partes
-   - Não confunda advogados, juízes ou serventuários com partes
-   - Se não identificar partes claramente, retorne array vazio []
-
-5. RESUMO: ${SUMMARY_LEVELS[summaryLevel].prompt}
-
-6. ANÁLISE: 
-   - O que essa publicação significa juridicamente?
-   - Quais providências devem ser tomadas?
-   - Há prazos a cumprir?
-
-7. URGÊNCIA:
-   - alta: prazo de 5 dias ou menos, citação inicial, intimação para audiência próxima
-   - media: prazos de 15 dias, manifestações ordinárias
-   - baixa: meras comunicações, publicações informativas
-
-8. PRAZO: 
-   - APENAS inclua se uma DATA específica for mencionada
-   - Formato: YYYY-MM-DD
-   - Se mencionar "15 dias" sem data base, NÃO calcule - deixe null
-
-9. ORIGINAL_CONTENT: Copie o TRECHO EXATO do diário que corresponde a esta publicação
-
-10. MATCHED_KEYWORDS: Liste APENAS palavras-chave que REALMENTE aparecem no texto
-
-Retorne JSON com esta estrutura:
-{
-  "publications": [
-    {
-      "title": "string - resumo curto e preciso",
-      "category": "intimacao|sentenca|despacho|edital|decisao|acordao|citacao|outros",
-      "case_number": "string exato do texto ou null",
-      "parties": ["nomes exatos do texto"],
-      "summary": "descrição objetiva do conteúdo",
-      "analysis": "análise jurídica e providências necessárias",
-      "urgency": "alta|media|baixa",
-      "deadline": "YYYY-MM-DD ou null",
-      "original_content": "trecho literal copiado do diário",
-      "matched_keywords": ["palavras encontradas no texto"]
-    }
-  ],
-  "total_found": número_de_publicações_identificadas,
-  "overview": "resumo geral do diário analisado",
-  "keywords_summary": {"palavra": quantidade}
-}
-
-ATENÇÃO: Prefira MENOS publicações com dados CORRETOS do que muitas com dados inventados.`,
-        response_json_schema: {
-          type: "object",
-          properties: {
-            publications: {
-              type: "array",
-              items: {
-                type: "object",
-                properties: {
-                  title: { type: "string" },
-                  category: { type: "string" },
-                  case_number: { type: "string" },
-                  parties: { type: "array", items: { type: "string" } },
-                  summary: { type: "string" },
-                  analysis: { type: "string" },
-                  urgency: { type: "string" },
-                  deadline: { type: "string" },
-                  original_content: { type: "string" },
-                  matched_keywords: { type: "array", items: { type: "string" } }
-                }
-              }
-            },
-            total_found: { type: "number" },
-            overview: { type: "string" },
-            keywords_summary: { type: "object" }
-          }
-        }
+      const analiseRes = await base44.functions.invoke("analisarPublicacaoDiario", {
+        operacao: "publicacao",
+        texto: diaryContent.substring(0, 15000),
+        palavras_chave: allKeywords,
+        clientes: allClientNames,
+        processos: allCaseNumbers,
+        nivel_resumo: summaryLevel
       });
+      const response = analiseRes.data.resultado;
 
       setAnalysisResults(response);
       setStep(2);
@@ -354,10 +248,10 @@ JURIS - Monitor de Diários Oficiais
         `.trim();
 
         try {
-          await base44.integrations.Core.SendEmail({
-            to: userEmail,
-            subject: `🔔 JURIS: ${pubsToNotify.length} nova(s) publicação(ões) - ${monitoring.name}`,
-            body: emailBody
+          await base44.functions.invoke("enviarEmailApp", {
+            operacao: "alerta_diario",
+            nomeMonitor: monitoring.name,
+            publicacoes: pubsToNotify
           });
         } catch (e) {
           console.error('Erro ao enviar email:', e);

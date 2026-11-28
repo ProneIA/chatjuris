@@ -35,19 +35,11 @@ export default function RegimeTributarioCalculator({ isDark }) {
       setExtracting(true);
       toast.info("Extraindo dados fiscais com IA...");
 
-      const response = await base44.integrations.Core.ExtractDataFromUploadedFile({
-        file_url,
-        json_schema: {
-          type: "object",
-          properties: {
-            faturamento_anual: { type: "number", description: "Faturamento bruto anual total da empresa" },
-            custos_mercadorias: { type: "number", description: "Custo total de mercadorias vendidas ou serviços prestados (CMV)" },
-            despesas_operacionais: { type: "number", description: "Total de despesas operacionais (aluguel, salários, etc)" },
-            folha_pagamento: { type: "number", description: "Total anual da folha de pagamento" },
-            numero_funcionarios: { type: "number", description: "Número total de funcionários" }
-          }
-        }
+      const responseRes = await base44.functions.invoke("extrairDadosDocumento", {
+        tipo: "sped_regime",
+        arquivo_url: file_url
       });
+      const response = responseRes.data;
 
       if (response.status === "success" && response.output) {
         setFaturamentoAnual(response.output.faturamento_anual?.toString() || "");

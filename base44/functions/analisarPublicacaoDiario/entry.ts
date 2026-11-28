@@ -68,8 +68,11 @@ const SCHEMA_PUBLICACAO_SIMPLES = {
 };
 
 const NIVEIS_RESUMO = {
-  curto: 'Resumo em no máximo 2 frases objetivas.',
-  medio: 'Resumo em 3-4 frases, com os pontos essenciais.',
+  short: 'Resumo MUITO BREVE em 1-2 frases apenas, focando no ponto principal.',
+  medium: 'Resumo em 3-4 frases, cobrindo os pontos principais e ação necessária.',
+  detailed: 'Resumo detalhado em 5-8 frases, cobrindo partes, pedidos, prazos e fundamentos.',
+  curto: 'Resumo MUITO BREVE em 1-2 frases apenas, focando no ponto principal.',
+  medio: 'Resumo em 3-4 frases, cobrindo os pontos principais e ação necessária.',
   detalhado: 'Resumo detalhado em 5-8 frases, cobrindo partes, pedidos, prazos e fundamentos.'
 };
 

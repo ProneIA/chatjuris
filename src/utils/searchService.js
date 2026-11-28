@@ -42,17 +42,14 @@ Retorne APENAS um JSON válido (sem markdown, sem texto antes ou depois) com est
 Inclua apenas decisões reais que você conhece ou encontrou. Não invente processos. Se não encontrar resultados reais, retorne {"results": [], "total": 0}.`;
 
   try {
-    const response = await base44.integrations.Core.InvokeLLM({
-      prompt,
-      add_context_from_internet: true,
-      response_json_schema: {
-        type: "object",
-        properties: {
-          results: { type: "array" },
-          total: { type: "number" }
-        }
-      }
+    const servicoRes = await base44.functions.invoke("pesquisarJurisprudencia", {
+      operacao: "servico",
+      termo: query,
+      tribunal: court,
+      area,
+      limite: pageSize
     });
+    const response = servicoRes.data.resultado;
 
     let parsed;
     try {

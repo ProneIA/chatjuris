@@ -71,11 +71,11 @@ export default function ChatInterface({ conversation, onUpdate, subscription, us
 
 **REGRAS:** Vá DIRETO ao ponto. Use Markdown. PROIBIDO enrolação.`;
 
-          const response = await base44.integrations.Core.InvokeLLM({
-            prompt: `${systemInstructions}\n\n**CONSULTA:** ${messages[0].content}\n\n**RESPOSTA:**`,
-            add_context_from_internet: false,
-            model: "claude_sonnet_4_6"
+          const res = await base44.functions.invoke("assistenteJuridico", {
+            modo: "lex_brasilis",
+            historico: [{ role: "user", content: messages[0].content }]
           });
+          const response = res.data.resultado;
           
           const assistantResponse = {
             role: "assistant",
@@ -198,11 +198,11 @@ CONTEXTUALIZE as ferramentas nos momentos adequados (ex: mencionou cálculo → 
         .map(m => `${m.role === 'user' ? 'Usuário' : 'LEX BRASILIS'}: ${m.content}`)
         .join('\n\n');
 
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt: `${systemInstructions}\n\n**HISTÓRICO:**\n${conversationContext}\n\n**RESPOSTA (direta e técnica):**`,
-        add_context_from_internet: false,
-        model: "claude_sonnet_4_6"
+      const res = await base44.functions.invoke("assistenteJuridico", {
+        modo: "lex_brasilis",
+        historico: updatedMessages.slice(-10).map(m => ({ role: m.role, content: m.content }))
       });
+      const response = res.data.resultado;
       
       const assistantResponse = {
         role: "assistant",

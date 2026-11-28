@@ -72,10 +72,11 @@ export default function DiarySearchAnalyzer({ monitorings = [], onSuccess }) {
       try {
         toast.info("Extraindo texto do arquivo...");
         const { file_url } = await base44.integrations.Core.UploadFile({ file });
-        const extracted = await base44.integrations.Core.ExtractDataFromUploadedFile({
-          file_url,
-          json_schema: { type: "object", properties: { full_text: { type: "string" } } }
+        const extractedRes = await base44.functions.invoke("extrairDadosDocumento", {
+          tipo: "texto_diario",
+          arquivo_url: file_url
         });
+        const extracted = extractedRes.data;
         if (extracted.status === "success" && extracted.output?.full_text) {
           setFileContent(extracted.output.full_text);
           toast.success(`Texto extraído! ${extracted.output.full_text.length.toLocaleString()} caracteres`);
@@ -105,23 +106,12 @@ export default function DiarySearchAnalyzer({ monitorings = [], onSuccess }) {
     setIsAnalyzing(true);
     const expandedTerms = expandSynonyms(terms);
     try {
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt: `Você é um ESPECIALISTA em análise de Diários Oficiais brasileiros.\n\nTAREFA: Analise o texto e encontre TODAS as publicações que contenham as palavras-chave ou seus sinônimos.\n\nPALAVRAS-CHAVE:\n${expandedTerms.map(t => `- "${t}"`).join('\n')}\n\nCONTEÚDO DO DIÁRIO:\n---\n${fileContent.substring(0, 20000)}\n---\n\nRetorne JSON com total_matches, keywords_found e results (array com title, process_number, parties, keywords_matched, original_excerpt, summary, urgency, deadline, category).`,
-        response_json_schema: {
-          type: "object",
-          properties: {
-            total_matches: { type: "number" },
-            keywords_found: { type: "object" },
-            results: { type: "array", items: { type: "object", properties: {
-              title: { type: "string" }, process_number: { type: "string" },
-              parties: { type: "array", items: { type: "string" } },
-              keywords_matched: { type: "array", items: { type: "string" } },
-              original_excerpt: { type: "string" }, summary: { type: "string" },
-              urgency: { type: "string" }, deadline: { type: "string" }, category: { type: "string" }
-            }}}
-          }
-        }
+      const buscaRes = await base44.functions.invoke("analisarPublicacaoDiario", {
+        operacao: "busca",
+        texto: fileContent.substring(0, 20000),
+        termos: expandedTerms
       });
+      const response = buscaRes.data.resultado;
       setResults(response);
       if (response.total_matches === 0) toast.info("Nenhuma publicação encontrada");
       else toast.success(`${response.total_matches} publicação(ões) encontrada(s)!`);

@@ -352,48 +352,13 @@ PRINCÍPIOS:
     setResponse(null);
 
     try {
-      const contextData = currentData ? `\n\nDados atuais do cálculo:\n${JSON.stringify(currentData, null, 2)}` : '';
-      
-      const principiosObrigatorios = `
-PRINCÍPIOS FUNDAMENTAIS OBRIGATÓRIOS:
-1. Princípio da legalidade
-2. Princípio da proporcionalidade
-3. Princípio da razoabilidade
-4. Princípio da vedação ao enriquecimento sem causa
-5. Função compensatória, pedagógica e preventiva (quando aplicável)
-
-REGRAS CRÍTICAS:
-- NENHUM valor pode ser arbitrado sem fundamento jurídico explícito
-- SEPARAÇÃO OBRIGATÓRIA: Dano moral, dano material, lucros cessantes, pensão mensal, dano estético devem ser calculados SEPARADAMENTE
-- Dano moral: estimar por parâmetros jurisprudenciais, base preferencial é RENDA MENSAL da vítima (não salário mínimo)
-  * Leve: 5 a 10x renda mensal
-  * Moderado: 10 a 20x renda mensal
-  * Grave: 20 a 30x renda mensal
-  * Gravíssimo: até 30x+, excepcionalmente mais com justificativa
-- Salário mínimo: NÃO usar como indexador, salvo previsão legal expressa
-- Danos materiais: EXCLUSIVAMENTE valores comprováveis, não admitem presunção
-- Lucros cessantes: SOMENTE se houver interrupção temporária e perda de renda comprovável
-- Pensão mensal: SOMENTE se houver incapacidade total/parcial PERMANENTE com respaldo pericial
-- CDC: aplicar responsabilidade objetiva (art. 14), evitar valores punitivos desproporcionais
-- Juizado Especial: verificar limites legais, alertar quando ultrapassar teto
-
-CONDUTA PROIBIDA:
-- Gerar valores aleatórios
-- Inflar valores sem justificativa
-- Aplicar pensão sem incapacidade comprovada
-- Misturar espécies indenizatórias
-- Usar critérios estrangeiros
-
-AVISO OBRIGATÓRIO:
-Todo cálculo deve conter aviso de que os valores são ESTIMATIVOS, dependem de análise judicial e não substituem atuação profissional do advogado.`;
-
-      const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `${getContextPrompt()}
-...
-Pergunta do advogado: ${userMessage.content}`,
-        add_context_from_internet: false,
-        model: "claude_sonnet_4_6"
+      const res = await base44.functions.invoke("assistenteJuridico", {
+        modo: "calculadora",
+        tipoCalculo: calculatorType,
+        dadosCalculo: currentData || null,
+        mensagem: userMessage.content
       });
+      const result = res.data.resultado;
 
       const assistantMessage = {
         role: "assistant",

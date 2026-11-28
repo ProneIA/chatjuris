@@ -66,23 +66,11 @@ export default function AISupportChat({ isOpen, onClose, onOpen }) {
 
     // Use AI for complex questions
     try {
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt: `Você é a assistente virtual do Juris IA, uma plataforma de inteligência artificial para advogados brasileiros.
-
-SOBRE A PLATAFORMA:
-- Juris IA ajuda advogados a gerar documentos, analisar contratos e pesquisar jurisprudência
-- Plano Gratuito: 5 ações de IA por dia, até 3 clientes/processos
-- Plano Pro: R$ 49,99/mês, uso ilimitado de todos os recursos
-- LEXIA é a assistente de análise de documentos
-- Dados protegidos com criptografia e LGPD
-
-ESTILO: Seja amigável, profissional e conciso. Use emojis com moderação. Responda em português do Brasil.
-
-PERGUNTA DO USUÁRIO: ${userMessage}
-
-Responda de forma útil e incentive o usuário a experimentar a plataforma se apropriado.`,
-        add_context_from_internet: false
+      const res = await base44.functions.invoke("assistenteJuridico", {
+        modo: "suporte",
+        mensagem: userMessage
       });
+      const response = res.data.resultado;
 
       setMessages(prev => [...prev, { role: "assistant", content: response }]);
     } catch (error) {

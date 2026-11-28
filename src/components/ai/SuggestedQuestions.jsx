@@ -42,9 +42,11 @@ export default function SuggestedQuestions({ messages, onQuestionClick, mode = "
     try {
       const lastMessages = messages.slice(-6).map(m => m.content).join("\n");
       
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt: `Com base nesta conversa jurídica, sugira 4 perguntas curtas e relevantes que o usuário pode fazer em seguida. Responda APENAS com as perguntas separadas por quebra de linha, sem numeração ou formatação adicional:\n\n${lastMessages}`,
+      const res = await base44.functions.invoke("assistenteJuridico", {
+        modo: "sugestoes",
+        mensagem: lastMessages
       });
+      const response = res.data.resultado;
 
       const suggestions = response.split("\n").filter(s => s.trim()).slice(0, 4);
       setSuggestions(suggestions.length > 0 ? suggestions : (defaultSuggestions[mode] || defaultSuggestions.assistant));

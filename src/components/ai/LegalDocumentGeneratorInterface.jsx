@@ -153,11 +153,14 @@ IMPORTANTE:
 
 Gere o documento completo agora:`;
 
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt: prompt,
-        add_context_from_internet: false,
-        model: "claude_sonnet_4_6"
+      const res = await base44.functions.invoke("gerarDocumentoJuridico", {
+        area: selectedCase?.area || "Direito Brasileiro",
+        tipo: selectedTemplate?.name || "documento jurídico",
+        dados: formData,
+        template: selectedTemplate?.content || null,
+        contexto: context
       });
+      const response = res.data.resultado;
 
       setGeneratedContent(response);
       setStep(2);

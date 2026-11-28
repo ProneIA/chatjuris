@@ -94,33 +94,23 @@ IMPORTANTE:
 - Priorize eventos mais urgentes para datas mais próximas
 - Use event_type correto: meeting, deadline, research, hearing, consultation, team_sync`;
 
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt: prompt,
-        response_json_schema: {
-          type: "object",
-          properties: {
-            analysis: { type: "string" },
-            events: {
-              type: "array",
-              items: {
-                type: "object",
-                properties: {
-                  title: { type: "string" },
-                  description: { type: "string" },
-                  event_type: { type: "string" },
-                  suggested_date: { type: "string" },
-                  suggested_time: { type: "string" },
-                  duration_minutes: { type: "number" },
-                  priority: { type: "string" },
-                  reasoning: { type: "string" }
-                }
-              }
-            }
-          }
-        }
+      const res = await base44.functions.invoke("assistenteJuridico", {
+        modo: "agendamento",
+        dadosCaso: {
+          Título: caseData?.title,
+          Número: caseData?.case_number,
+          Cliente: clientData?.name || caseData?.client_name,
+          Área: caseData?.area,
+          Status: caseData?.status,
+          Prioridade: caseData?.priority,
+          Prazo: caseData?.deadline ? format(new Date(caseData.deadline), "dd/MM/yyyy") : null,
+          Descrição: caseData?.description
+        },
+        eventosHoje: events.filter(e => new Date(e.start_time).toDateString() === new Date().toDateString()).length,
+        instrucoes: customInstructions
       });
 
-      setSuggestions(response);
+      setSuggestions(res.data.resultado);
     } catch (error) {
       console.error("Erro ao analisar:", error);
       alert("Erro ao analisar caso. Tente novamente.");

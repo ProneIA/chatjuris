@@ -104,28 +104,11 @@ export default function DocumentScanner({ onDataExtracted, documentType = "ident
 
       const schema = documentSchemas[documentType];
       
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt: `Você é um especialista em OCR e extração de dados de documentos brasileiros.
-
-${documentTypeInstructions[documentType]}
-
-INSTRUÇÕES CRÍTICAS:
-- Analise CUIDADOSAMENTE o documento fornecido (pode ser PDF ou imagem)
-- Extraia TODOS os dados visíveis e legíveis que correspondam aos campos solicitados
-- Para CPF e CNPJ: retorne APENAS números, sem pontos, traços ou barras (ex: "12345678900")
-- Para datas: use sempre o formato DD/MM/AAAA (ex: "01/01/1990")
-- Para nomes: capture o nome completo exatamente como aparece no documento
-- Para endereços: inclua rua, número, complemento, bairro, cidade e estado
-- Se um campo não estiver visível ou legível, NÃO o inclua no JSON de resposta
-- NÃO invente ou deduza dados que não estão claramente escritos no documento
-- Seja extremamente preciso na transcrição dos textos
-
-ATENÇÃO: Este é um documento legal importante. A precisão é ESSENCIAL.
-
-Analise o documento anexado e retorne os dados no formato JSON solicitado.`,
-        file_urls: [file_url],
-        response_json_schema: schema
+      const res = await base44.functions.invoke("analisarDocumentoJuridico", {
+        operacao: { identity: "identidade", cnh: "cnh", cnpj: "cnpj" }[documentType],
+        arquivo_url: file_url
       });
+      const response = res.data.resultado;
 
       if (response && typeof response === 'object') {
         // Limpar dados vazios

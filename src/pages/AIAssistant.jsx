@@ -148,10 +148,11 @@ export default function AIAssistant() {
         .map(m => `${m.role === "user" ? "Usuário" : "Lex"}: ${m.content}`)
         .join("\n\n");
 
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt: `${SYSTEM_PROMPT}\n\nHistórico da conversa:\n${history}\n\nResponda à última mensagem do Usuário.`,
-        model: "gemini_3_flash",
+      const res = await base44.functions.invoke("assistenteJuridico", {
+        modo: "lex",
+        historico: updatedMessages.map(m => ({ role: m.role, content: m.content })),
       });
+      const response = res.data.resultado;
 
       setMessages(prev => [
         ...prev,

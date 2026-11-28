@@ -54,36 +54,12 @@ export default function Contact() {
     setIsSubmitting(true);
 
     try {
-      // Send email to support
-      await base44.integrations.Core.SendEmail({
-        from_name: formData.name,
-        to: "suporte@legaltech.com.br", // Email da plataforma
-        subject: `[Contato] ${formData.subject}`,
-        body: `
-          <h2>Nova mensagem de contato</h2>
-          <p><strong>Nome:</strong> ${formData.name}</p>
-          <p><strong>Email:</strong> ${formData.email}</p>
-          <p><strong>Assunto:</strong> ${formData.subject}</p>
-          <hr>
-          <h3>Mensagem:</h3>
-          <p>${formData.message.replace(/\n/g, '<br>')}</p>
-        `
-      });
-
-      // Send confirmation email to user
-      await base44.integrations.Core.SendEmail({
-        from_name: "LegalTech Pro",
-        to: formData.email,
-        subject: "Recebemos sua mensagem!",
-        body: `
-          <h2>Olá, ${formData.name}!</h2>
-          <p>Recebemos sua mensagem e entraremos em contato em breve.</p>
-          <p><strong>Assunto:</strong> ${formData.subject}</p>
-          <hr>
-          <p>Nossa equipe responde em até 24 horas úteis.</p>
-          <br>
-          <p>Atenciosamente,<br><strong>Equipe LegalTech Pro</strong></p>
-        `
+      await base44.functions.invoke("enviarEmailApp", {
+        operacao: "contato",
+        nome: formData.name,
+        email: formData.email,
+        assunto: formData.subject,
+        mensagem: formData.message
       });
 
       setSubmitted(true);

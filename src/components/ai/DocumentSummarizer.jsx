@@ -92,10 +92,11 @@ TAREFA: Faça um RESUMO DETALHADO E COMPLETO deste documento jurídico, incluind
 
 Use linguagem técnica jurídica apropriada, mas mantenha clareza e objetividade. Seja DETALHADO e COMPLETO na análise.`;
 
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt: prompt,
-        file_urls: [uploadedFile.url]
+      const res = await base44.functions.invoke("analisarDocumentoJuridico", {
+        operacao: "resumo_completo",
+        arquivo_url: uploadedFile.url
       });
+      const response = res.data.resultado;
 
       setSummary(response);
     } catch (error) {

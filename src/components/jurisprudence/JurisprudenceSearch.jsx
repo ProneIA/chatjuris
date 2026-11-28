@@ -129,10 +129,14 @@ INSTRUÇÕES:
 FORMATO: Use Markdown formatado com citações e referências completas.`;
       }
 
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt: prompt,
-        add_context_from_internet: true
+      const res = await base44.functions.invoke("pesquisarJurisprudencia", {
+        operacao: "texto",
+        modo: searchType,
+        termo: searchTerm,
+        tribunal: court,
+        contexto: context
       });
+      const response = res.data.resultado;
 
       setResults({
         query: searchTerm,

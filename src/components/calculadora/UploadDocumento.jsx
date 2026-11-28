@@ -42,60 +42,11 @@ export default function UploadDocumento({ onDadosExtraidos }) {
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
 
       // Extração dos dados com IA
-      const resultado = await base44.integrations.Core.InvokeLLM({
-        prompt: `Você é um assistente jurídico especializado no Direito Brasileiro. Analise esta imagem (pode ser contracheque, CNIS, petição, contrato, sentença, decisão judicial, ou outro documento jurídico) e extraia TODOS os dados relevantes para cálculos jurídicos.
-
-Retorne APENAS um JSON válido com os campos disponíveis:
-{
-  "parteAutora": "Nome completo da parte autora/reclamante/segurado",
-  "cpfAutora": "CPF",
-  "parteRe": "Nome da parte ré/reclamada/INSS/empresa",
-  "cnpjRe": "CNPJ",
-  "advogado": "Nome e OAB se visível",
-  "salarioBase": null,
-  "dataAdmissao": "AAAA-MM-DD ou null",
-  "dataDemissao": "AAAA-MM-DD ou null",
-  "dataNascimento": "AAAA-MM-DD ou null",
-  "dataFato": "AAAA-MM-DD ou null",
-  "valorPrincipal": null,
-  "tipoDemissao": "",
-  "horasExtras": null,
-  "fgtsDepositado": null,
-  "tempoContribuicao": null,
-  "mediaSalarios": null,
-  "valorAluguel": null,
-  "mesesAtraso": null,
-  "percentualAlimentos": null,
-  "observacoes": "Outras informações relevantes identificadas no documento"
-}`,
-        file_urls: [file_url],
-        model: "claude_sonnet_4_6",
-        response_json_schema: {
-          type: "object",
-          properties: {
-            parteAutora: { type: "string" },
-            cpfAutora: { type: "string" },
-            parteRe: { type: "string" },
-            cnpjRe: { type: "string" },
-            advogado: { type: "string" },
-            salarioBase: { type: "number" },
-            dataAdmissao: { type: "string" },
-            dataDemissao: { type: "string" },
-            dataNascimento: { type: "string" },
-            dataFato: { type: "string" },
-            valorPrincipal: { type: "number" },
-            tipoDemissao: { type: "string" },
-            horasExtras: { type: "number" },
-            fgtsDepositado: { type: "number" },
-            tempoContribuicao: { type: "number" },
-            mediaSalarios: { type: "number" },
-            valorAluguel: { type: "number" },
-            mesesAtraso: { type: "number" },
-            percentualAlimentos: { type: "number" },
-            observacoes: { type: "string" }
-          }
-        }
+      const res = await base44.functions.invoke("analisarDocumentoJuridico", {
+        operacao: "ficha_juridica",
+        arquivo_url: file_url
       });
+      const resultado = res.data.resultado;
 
       setExtraido(true);
       // Limpar nulos antes de passar

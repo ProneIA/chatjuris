@@ -10,7 +10,7 @@ Deno.serve(async (req) => {
     }
 
     // Simular coleta de dados públicos de processos usando IA
-    const response = await base44.integrations.Core.InvokeLLM({
+    const response = await base44.asServiceRole.integrations.Core.InvokeLLM({
       prompt: `Você é um sistema de coleta de dados processuais públicos brasileiros.
 
 Gere dados SIMULADOS (para demonstração) de 15 processos públicos recentes distribuídos em tribunais brasileiros.
@@ -81,7 +81,7 @@ Retorne array de 15 processos.`,
     }
 
     // Gerar insights agregados por área
-    const insightResponse = await base44.integrations.Core.InvokeLLM({
+    const insightResponse = await base44.asServiceRole.integrations.Core.InvokeLLM({
       prompt: `Analise os seguintes casos processuais e gere 3 insights estratégicos agregados.
 
 Dados: ${JSON.stringify(response.processos)}

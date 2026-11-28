@@ -40,10 +40,11 @@ export default function CivilCalculator({ isDark }) {
         }
       };
 
-      const dados = await base44.integrations.Core.ExtractDataFromUploadedFile({
-        file_url,
-        json_schema: schema
+      const dadosRes = await base44.functions.invoke("extrairDadosDocumento", {
+        tipo: "contrato_civil",
+        arquivo_url: file_url
       });
+      const dados = dadosRes.data;
 
       if (dados.status === "success" && dados.output) {
         if (dados.output.valor_contrato) setValorContrato(String(dados.output.valor_contrato));

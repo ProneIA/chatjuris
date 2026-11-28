@@ -27,26 +27,9 @@ export default function WhatsAppBot({ theme }) {
   const generateMessage = async () => {
     setGeneratingMessage(true);
     try {
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt: `Você é um assistente especializado em comunicação jurídica profissional.
+      const res = await base44.functions.invoke("assistenteJuridico", { modo: "whatsapp" });
 
-Crie uma mensagem de WhatsApp para um cliente de escritório de advocacia. A mensagem deve:
-- Ser profissional mas acessível
-- Estar em português brasileiro
-- Ser clara e objetiva
-- Ter entre 100-200 caracteres
-- Ser sobre atualizações processuais, agendamentos ou esclarecimentos gerais
-
-Gere uma mensagem aleatória que um advogado poderia enviar a um cliente.`,
-        response_json_schema: {
-          type: "object",
-          properties: {
-            mensagem: { type: "string" }
-          }
-        }
-      });
-
-      setMessageText(response.mensagem);
+      setMessageText(res.data.resultado.mensagem);
       toast.success('Mensagem gerada!');
     } catch (error) {
       toast.error('Erro ao gerar mensagem');

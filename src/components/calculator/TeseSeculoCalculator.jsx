@@ -31,18 +31,11 @@ export default function TeseSeculoCalculator({ isDark }) {
       setExtracting(true);
       toast.info("Extraindo dados do SPED com IA...");
 
-      const response = await base44.integrations.Core.ExtractDataFromUploadedFile({
-        file_url,
-        json_schema: {
-          type: "object",
-          properties: {
-            base_calculo_icms: { type: "number", description: "Base de cálculo total do ICMS nos últimos 60 meses" },
-            aliquota_icms_media: { type: "number", description: "Alíquota média de ICMS aplicada" },
-            total_pis_pago: { type: "number", description: "Total de PIS pago no período" },
-            total_cofins_pago: { type: "number", description: "Total de COFINS pago no período" }
-          }
-        }
+      const responseRes = await base44.functions.invoke("extrairDadosDocumento", {
+        tipo: "sped_tese",
+        arquivo_url: file_url
       });
+      const response = responseRes.data;
 
       if (response.status === "success" && response.output) {
         setBaseCalculoICMS(response.output.base_calculo_icms?.toString() || "");

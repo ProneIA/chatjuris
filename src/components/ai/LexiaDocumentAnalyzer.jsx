@@ -79,23 +79,11 @@ export default function LexiaDocumentAnalyzer({ onClose }) {
 
     setIsAnalyzing(true);
     try {
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt: `${LEXIA_SYSTEM_PROMPT}
-
-TAREFA: Analise o documento jurídico anexado e forneça:
-
-1. **Resumo Executivo**: Síntese do documento em 3-5 parágrafos
-2. **Tipo de Documento**: Identifique (ex: contrato, petição, sentença, parecer, etc.)
-3. **Partes Envolvidas**: Liste as partes mencionadas
-4. **Informações Chave**: Extraia datas importantes, valores, prazos, obrigações principais
-5. **Fundamentos Jurídicos**: Artigos, leis, súmulas citados
-6. **Pontos de Atenção**: Cláusulas críticas, riscos, prazos urgentes
-7. **Conclusão**: Avaliação geral do documento
-
-Seja detalhado, técnico e objetivo.`,
-        file_urls: [url],
-        add_context_from_internet: false
+      const res = await base44.functions.invoke("analisarDocumentoJuridico", {
+        operacao: "lexia_analise",
+        arquivo_url: url
       });
+      const response = res.data.resultado;
 
       setAnalysis(response);
       toast.success("Análise concluída!");
@@ -120,18 +108,13 @@ Seja detalhado, técnico e objetivo.`,
         .map(m => `${m.role === 'user' ? 'Usuário' : 'LEXIA'}: ${m.content}`)
         .join('\n\n');
 
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt: `${LEXIA_SYSTEM_PROMPT}
-
-Histórico da conversa:
-${contextHistory}
-
-Usuário: ${userQuestion}
-
-TAREFA: Responda à pergunta do usuário sobre o documento anexado. Use o conteúdo do documento como base. Seja preciso, cite partes relevantes do documento quando aplicável, e mantenha o estilo LEXIA.`,
-        file_urls: [fileUrl],
-        add_context_from_internet: false
+      const res = await base44.functions.invoke("analisarDocumentoJuridico", {
+        operacao: "lexia_pergunta",
+        arquivo_url: fileUrl,
+        pergunta: userQuestion,
+        historico: conversation
       });
+      const response = res.data.resultado;
 
       setConversation(prev => [...prev, { role: "assistant", content: response }]);
     } catch (error) {

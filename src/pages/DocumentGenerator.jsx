@@ -340,12 +340,14 @@ export default function DocumentGenerator() {
   async function gerarDocumento() {
     setLoading(true);
     setDocumentoGerado("");
-    const prompt = buildPrompt(areaLabel, tipoLabel, campos);
-    const resultado = await base44.integrations.Core.InvokeLLM({
-      prompt,
-      add_context_from_internet: false,
-      model: "claude_sonnet_4_6",
+    const res = await base44.functions.invoke("gerarDocumentoJuridico", {
+      area: areaLabel,
+      tipo: tipoLabel,
+      dados: Object.fromEntries(
+        Object.entries(campos).map(([k, v]) => [CAMPO_LABELS[k] || k, v])
+      ),
     });
+    const resultado = res.data.resultado;
     setDocumentoGerado(resultado);
     setLoading(false);
     setStep(4);

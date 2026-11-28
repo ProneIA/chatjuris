@@ -126,17 +126,11 @@ export default function DocumentsEnhanced() {
       // Extrair texto do documento para busca (OCR simulado)
       let ocrContent = "";
       try {
-        const extractResult = await base44.integrations.Core.InvokeLLM({
-          prompt: `Extraia o texto completo deste documento para indexação e busca. Retorne apenas o conteúdo textual extraído.`,
-          file_urls: [file_url],
-          response_json_schema: {
-            type: "object",
-            properties: {
-              extracted_text: { type: "string" }
-            }
-          }
+        const extractRes = await base44.functions.invoke("analisarDocumentoJuridico", {
+          operacao: "extrair_texto",
+          arquivo_url: file_url
         });
-        ocrContent = extractResult.extracted_text || "";
+        ocrContent = extractRes.data.resultado.extracted_text || "";
       } catch (error) {
         console.log("Erro ao extrair conteúdo:", error);
       }
@@ -182,17 +176,11 @@ export default function DocumentsEnhanced() {
       // Extrair conteúdo da nova versão
       let ocrContent = "";
       try {
-        const extractResult = await base44.integrations.Core.InvokeLLM({
-          prompt: `Extraia o texto completo deste documento para indexação e busca. Retorne apenas o conteúdo textual extraído.`,
-          file_urls: [file_url],
-          response_json_schema: {
-            type: "object",
-            properties: {
-              extracted_text: { type: "string" }
-            }
-          }
+        const extractRes = await base44.functions.invoke("analisarDocumentoJuridico", {
+          operacao: "extrair_texto",
+          arquivo_url: file_url
         });
-        ocrContent = extractResult.extracted_text || "";
+        ocrContent = extractRes.data.resultado.extracted_text || "";
       } catch (error) {
         console.log("Erro ao extrair conteúdo:", error);
       }

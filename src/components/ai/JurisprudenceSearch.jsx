@@ -154,49 +154,14 @@ Use fontes: JusBrasil, STJ e STF.
 Retorne JSON estruturado com casos similares e análise comparativa.`;
       }
 
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt: prompt,
-        add_context_from_internet: true,
-        response_json_schema: {
-          type: "object",
-          properties: {
-            summary: { type: "string" },
-            total_found: { type: "string" },
-            main_themes: {
-              type: "array",
-              items: { type: "string" }
-            },
-            jurisprudences: {
-              type: "array",
-              items: {
-                type: "object",
-                properties: {
-                  tribunal: { type: "string" },
-                  number: { type: "string" },
-                  date: { type: "string" },
-                  summary: { type: "string" },
-                  keywords: {
-                    type: "array",
-                    items: { type: "string" }
-                  },
-                  url: { type: "string" },
-                  relevance: { type: "string" },
-                  reasoning: { type: "string" }
-                }
-              }
-            },
-            legal_analysis: { type: "string" },
-            practical_tips: {
-              type: "array",
-              items: { type: "string" }
-            },
-            related_topics: {
-              type: "array",
-              items: { type: "string" }
-            }
-          }
-        }
+      const res = await base44.functions.invoke("pesquisarJurisprudencia", {
+        operacao: "json",
+        modo: searchType,
+        termo: searchQuery,
+        tribunal: selectedTribunal === "all" ? null : tribunals.find(t => t.id === selectedTribunal)?.name,
+        detalhes: caseDetails
       });
+      const response = res.data.resultado;
 
       setResults(response);
     } catch (error) {
